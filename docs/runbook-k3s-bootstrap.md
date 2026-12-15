@@ -1,6 +1,8 @@
 # Runbook — AWS k3s 베타 클러스터 부트스트랩 (2026-07-27 실측)
 
-> WS-D 실배포 세션의 **실제 실행 기록**. 재구축·복구 시 이 순서를 따른다.
+> **장기 중단 후에는 [운영 인계서](https://github.com/DevPathAi/documents/blob/develop/docs/superpowers/handoff-2026-12-16-session-close.md)부터 확인한다.** 아래는 최초 구축 당시의 기록이다.
+> 기존 자원이 없으면 단순 재시작 절차를 적용하지 않는다. [복구 트러블슈팅](https://github.com/DevPathAi/documents/blob/develop/docs/superpowers/reports/2026-12-15-aws-pause-troubleshooting.md)과 내부 기록을 대조한다.
+
 > 계획 SSoT: `docs/superpowers/plans/2026-07-05-aws-k3s-deployment.md` + documents `docs/superpowers/plans/2026-07-27-ws-d-deploy-session.md`.
 > 비밀값은 기록하지 않는다(SealedSecret·로컬 파일 경유).
 
@@ -143,7 +145,9 @@ aws ec2 describe-security-group-rules --region ap-northeast-2 \
 선발사 401 콘솔 잔상 1건 정리) ② 유예창 밖 재사용 감지(reuse detection) ③ BetaGate ADMIN
 status 승격 정리 ④ Redis 영속성(재시작 시 전 세션 로그아웃) 검토.
 
-## 정리(리소스 폐기) — 비용 중단 시
+## 영구 폐기 예시 (장기 중단에는 사용 금지)
+
+> 영구 폐기는 별도 결정이 필요하다. 장기 중단 중에는 아래 명령을 실행하지 않는다.
 
 ```bash
 aws ec2 terminate-instances --region ap-northeast-2 --instance-ids i-09e252854566cc123
