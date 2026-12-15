@@ -158,7 +158,9 @@ aws rds delete-db-instance --region ap-northeast-2 --db-instance-identifier devp
 
 ## 일시 정지 — 지우지 않고 세워 둘 때 (2026-11-27 실측)
 
-2026-11-26 22:26Z(11-27 07:26 KST)에 사용자 지시로 이 순서대로 내렸다. 지운 것은 없다.
+> **과거 절차** · 아래 명령은 원본이 그대로 있을 때만 유효하다. 장기 중단 후에는 문서 상단의 운영 인계서를 먼저 확인한다.
+
+2026-11-26 22:26Z(11-27 07:26 KST)에는 이 순서로 중지하고 원본을 보존했다.
 
 ```bash
 # 1) GPU — 아래 「자동 복구」의 끄는 법 그대로(감시를 먼저 끈다)
@@ -175,9 +177,9 @@ aws events enable-rule --name devpath-rds-keep-stopped
 - 정지 중에도 과금되는 것: EIP(서버에 붙은 채) · k3s EBS 50 GB · RDS 스토리지 20 GB · 백업.
 - GPU 루트 볼륨(120 GiB)은 인스턴스 종료와 함께 지워진다(실측). 다시 띄우면 모델을 새로 받는다 — 같은 이름 · 같은 PVC 라 손댈 것은 없다.
 - 메일: 규칙 ② 가 정지 · 종료마다 보낸다. 실측 3통(k3s `stopped` · GPU `shutting-down` · `terminated`).
-- 정지 직전 실측으로 `app`·`api` 가 내보내던 인증서는 **2026-10-25 03:53Z 에 만료된 것**이었다. cert-manager Secret 은 이미 갱신돼 2027-02-22 까지 유효했다 — Traefik 이 갱신된 Secret 을 다시 읽지 않은 것이다(정지 전 약 33일 동안 브라우저 접속 불가). 다시 켤 때 확인한다.
+- 정지 직전 실측으로 `app`·`api` 가 내보내던 인증서는 **2026-10-25 03:53Z 에 만료된 것**이었다. cert-manager Secret 은 이미 갱신돼 2027-02-22 까지 유효했다 — 외부 응답과 Secret이 다른 원인은 아직 확인되지 않았다(정지 전 약 33일 동안 브라우저 접속 불가). 다시 켤 때 확인한다.
 
-**다시 켤 때**(순서가 바뀌면 데이터베이스가 다시 정지되거나 거짓 알람이 난다):
+**원본을 보존한 일시 정지에서만 다시 켜는 순서** (2026-11-27 기준)
 
 1. `aws events disable-rule --name devpath-rds-keep-stopped` — **가장 먼저.**
 2. `aws rds start-db-instance --db-instance-identifier devpath-pg` → `available` 대기.
@@ -275,8 +277,8 @@ RDS 는 7일 연속 정지된 인스턴스를 스스로 켠다(`RDS-EVENT-0154` 
 기동 스크립트가 **같은 노드 이름(`devpath-gpu`)과 같은 노드 비밀번호**로 조인한다. 서버는 같은 Node 가 돌아온 것으로 보므로
 PV 고정이 그대로 맞는다 — 죽은 노드 · 멈춘 파드 · PVC 를 지우지 않는다.
 
-> **2026-11-26 22:26Z(11-27 KST)부터 일시 정지 중**: ASG 희망 0 · GPU 인스턴스 없음 · 알람 동작 꺼짐 · 규칙 ③ 꺼짐 · k3s 서버와 데이터베이스도 정지(데이터베이스는 `devpath-rds-keep-stopped` 가 세워 둔다).
-> 아래 상태 줄은 정지 직전까지의 가동 상태다. 다시 켜는 순서는 위 「일시 정지 — 지우지 않고 세워 둘 때」.
+> **2026-11-27 일시 정지 당시 기록**: ASG 희망 0 · GPU 인스턴스 없음 · 알람 동작 꺼짐 · 규칙 ③ 꺼짐 · k3s 서버와 데이터베이스도 정지(데이터베이스는 `devpath-rds-keep-stopped` 가 세워 둔다).
+> 아래 상태 줄은 당시의 가동 상태다. 장기 중단 후에는 상단의 인계서에서 재개 조건을 확인한다.
 
 > **상태(2026-10-16 14:51Z 전환 · 가동 중)**: GPU 노드는 ASG 가 띄운 `devpath-gpu` 하나다. 현재 인스턴스 ID 는 회수 · 훈련 때마다 바뀌므로 이 상태 줄에 적지 않는다(기록 시점 값은 「전환과 훈련(실측)」 끝) —
 > `aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names devpath-gpu-node` 에서 읽는다. 파라미터 4개(`k3s-version` · `node-password` · `agent-token` · `model-dir`) ·
